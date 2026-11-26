@@ -15,6 +15,7 @@ type Existing = {
   categoryId: string;
   condition: string;
   price: number;
+  quantity: number;
   county: string;
   town: string | null;
   status: string;
@@ -92,6 +93,9 @@ export function ListingForm({
         </NativeSelect>
       </Field>
       <Field name="price" label="Price (KES)"><Input type="number" inputMode="numeric" min={50} step={1} defaultValue={listing?.price} required /></Field>
+      <Field name="quantity" label="Quantity available" hint="Selling several identical items? Each purchase takes one; the listing hides itself at 0.">
+        <Input type="number" inputMode="numeric" min={0} max={999} step={1} defaultValue={listing?.quantity ?? 1} required />
+      </Field>
       <Field name="status" label="Status" hint="Drafts and hidden listings aren't visible to buyers">
         <NativeSelect defaultValue={listing && ["DRAFT", "ACTIVE", "HIDDEN", "SOLD"].includes(listing.status) ? listing.status : "ACTIVE"}>
           <option value="ACTIVE">Active (published)</option>

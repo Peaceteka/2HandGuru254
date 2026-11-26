@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { accountBalances, trialBalance } from "@/lib/ledger";
@@ -31,6 +32,12 @@ export default async function AdminDashboard() {
   return (
     <>
       <PageHeader title="Dashboard" />
+      {apps > 0 && (
+        <Link href="/admin/applications" className="mb-4 flex items-center justify-between gap-3 rounded-xl border-2 border-brand-yellow bg-brand-yellow/15 px-4 py-3 font-semibold text-brand-black hover:bg-brand-yellow/25">
+          <span>{apps} seller application{apps === 1 ? "" : "s"} waiting for your approval</span>
+          <span className="shrink-0 text-brand-blue">Review now →</span>
+        </Link>
+      )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <StatCard label="Users" value={users.toLocaleString()} href="/admin/users" />
         <StatCard label="Pending seller applications" value={apps} href="/admin/applications" />

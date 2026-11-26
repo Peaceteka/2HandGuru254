@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { ShoppingBag, Store } from "lucide-react";
@@ -26,16 +26,23 @@ function TermsCheckbox() {
 export function RegisterForm({ initialType }: { initialType: "BUYER" | "SELLER" }) {
   const [type, setType] = useState(initialType);
   const router = useRouter();
+  // React resets the form after the action succeeds, so keep the credentials for the auto sign-in.
+  const creds = useRef({ email: "", password: "" });
 
   return (
     <ActionForm
       action={registerAction}
       successToast={false}
       className="space-y-4"
-      onSuccess={async (state, form) => {
-        const fd = new FormData(form ?? undefined);
-        await signIn("credentials", { identifier: fd.get("email"), password: fd.get("password"), redirect: false });
-        router.push(state.message || "/");
+      onSubmit={(e) => {
+        const fd = new FormData(e.currentTarget);
+        creds.current = { email: String(fd.get("email") ?? ""), password: String(fd.get("password") ?? "") };
+      }}
+      onSuccess={async (state) => {
+        const next = state.message || "/";
+        const res = await signIn("credentials", { identifier: creds.current.email, password: creds.current.password, redirect: false });
+        creds.current = { email: "", password: "" };
+        router.push(res?.ok ? next : `/login?callbackUrl=${encodeURIComponent(next)}`);
         router.refresh();
       }}
     >

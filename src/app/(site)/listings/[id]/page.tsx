@@ -81,6 +81,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           <div className="rounded-xl border bg-white p-5">
             <h1 className="text-xl font-semibold leading-snug">{listing.title}</h1>
             <p className="mt-2 text-3xl font-bold text-brand-black">{formatKES(listing.price)}</p>
+            {listing.quantity > 1 && <p className="mt-1 text-sm font-semibold text-emerald-700">{listing.quantity} available</p>}
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-neutral-600">
               <span className="inline-flex items-center gap-1"><Tag className="size-4" aria-hidden />{CONDITION_LABELS[listing.condition]}</span>
               <span className="inline-flex items-center gap-1"><MapPin className="size-4" aria-hidden />{listing.town ? `${listing.town}, ` : ""}{listing.county}</span>

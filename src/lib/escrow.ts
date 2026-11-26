@@ -226,12 +226,18 @@ export async function handleStkCallback(payload: StkCallbackPayload, remoteIp?: 
       dispatchDeadline: addHours(now, settings.dispatchWindowHours),
     });
 
-    const reserved = await tx.listing.updateMany({ where: { id: order.listingId, status: "ACTIVE" }, data: { status: "RESERVED" } });
+    const reserved = await tx.listing.updateMany({
+      where: { id: order.listingId, status: "ACTIVE", quantity: { gt: 0 } },
+      data: { quantity: { decrement: 1 } },
+    });
     if (reserved.count === 0) {
       outcome = "unavailable-refund";
       await cancelWithRefundInTx(tx, { ...order, status: "PAID_HELD" }, { id: null }, "Item was bought by another buyer first");
       return;
     }
+    await tx.order.update({ where: { id: order.id }, data: { stockReserved: true } });
+    // Last unit taken: remove the listing from the storefront.
+    await tx.listing.updateMany({ where: { id: order.listingId, quantity: { lte: 0 } }, data: { status: "RESERVED" } });
     outcome = "held";
   });
 
@@ -374,7 +380,13 @@ async function releaseInTx(tx: Prisma.TransactionClient, order: Order, actor: Ac
     { account: "SELLER_PAYABLE", credit: order.sellerAmount, userId: order.sellerId },
     { account: "PLATFORM_FEE", credit: order.platformFee },
   ]);
-  await tx.listing.update({ where: { id: order.listingId }, data: { status: "SOLD" } });
+  const [{ quantity }, othersHolding] = await Promise.all([
+    tx.listing.findUniqueOrThrow({ where: { id: order.listingId }, select: { quantity: true } }),
+    tx.order.count({
+      where: { listingId: order.listingId, id: { not: order.id }, status: { in: ["PAID_HELD", "DISPATCHED", "DELIVERED_CONFIRMED", "DISPUTED"] } },
+    }),
+  ]);
+  if (quantity <= 0 && othersHolding === 0) await tx.listing.update({ where: { id: order.listingId }, data: { status: "SOLD" } });
 
   const seller = await tx.user.findUniqueOrThrow({ where: { id: order.sellerId }, include: { sellerProfile: true } });
   const isPlatform = seller.sellerProfile?.isPlatform ?? false;
@@ -423,14 +435,10 @@ async function refundInTx(
   if (isExtraPayment) {
     await tx.orderEvent.create({ data: { orderId: order.id, fromStatus: "CANCELLED", toStatus: "CANCELLED", actorId: actor.id, note: `Refund issued: ${note}` } });
   }
-  const otherHolder = await tx.order.count({
-    where: {
-      listingId: order.listingId,
-      id: { not: order.id },
-      status: { in: ["PAID_HELD", "DISPATCHED", "DELIVERED_CONFIRMED", "DISPUTED", "RELEASED"] },
-    },
-  });
-  if (otherHolder === 0) {
+  // Put the unit this order took back on sale.
+  const restock = await tx.order.updateMany({ where: { id: order.id, stockReserved: true }, data: { stockReserved: false } });
+  if (restock.count > 0) {
+    await tx.listing.update({ where: { id: order.listingId }, data: { quantity: { increment: 1 } } });
     await tx.listing.updateMany({ where: { id: order.listingId, status: "RESERVED" }, data: { status: "ACTIVE" } });
   }
 }

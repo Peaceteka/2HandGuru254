@@ -164,6 +164,7 @@ async function main() {
       data: {
         title, price, condition, featured: !!featured, categoryId: cats[cat].id, sellerId: seller.id, county: seller_county,
         town: sIdx === -1 ? "Westlands" : sellerDefs[sIdx].town, status: "ACTIVE",
+        quantity: title.startsWith("Samsung Galaxy A52") ? 2 : 1,
         description: `${title}. Well maintained and ready to use. Viewing possible before dispatch for Nairobi buyers; otherwise shipped via courier after payment is held in escrow. Message via order page after purchase.`,
         createdAt: new Date(Date.now() - i * 3_600_000 * 7),
       },

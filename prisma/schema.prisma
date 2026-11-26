@@ -185,6 +185,7 @@ model Listing {
   description    String
   condition      ListingCondition
   price          Int
+  quantity       Int              @default(1)
   county         String
   town           String?
   status         ListingStatus    @default(DRAFT)
@@ -236,6 +237,7 @@ model Order {
   commissionBps    Int
   platformFee      Int
   sellerAmount     Int
+  stockReserved    Boolean     @default(false)
   status           OrderStatus @default(PENDING_PAYMENT)
   buyerPhone       String
   deliveryCounty   String

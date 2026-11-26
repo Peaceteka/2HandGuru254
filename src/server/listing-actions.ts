@@ -37,6 +37,9 @@ export async function saveListingAction(listingId: string | null, _: ActionResul
     const keep = (existing?.images ?? []).filter((i) => !removeIds.includes(i.id));
     const files = realFiles(fd.getAll("images"));
     if (keep.length + files.length > MAX_LISTING_IMAGES) return { error: `You can attach up to ${MAX_LISTING_IMAGES} photos.` };
+    if (parsed.data.status === "ACTIVE" && parsed.data.quantity < 1) {
+      return { error: "Please fix the highlighted fields.", fieldErrors: { quantity: ["Set at least 1 to publish"] } };
+    }
     if (parsed.data.status === "ACTIVE" && keep.length + files.length === 0) {
       return { error: "Please fix the highlighted fields.", fieldErrors: { images: ["Add at least one photo before publishing"] } };
     }
@@ -51,6 +54,7 @@ export async function saveListingAction(listingId: string | null, _: ActionResul
       categoryId: parsed.data.categoryId,
       condition: parsed.data.condition,
       price: parsed.data.price,
+      quantity: parsed.data.quantity,
       county: parsed.data.county,
       town: parsed.data.town ?? null,
       status: existing?.status === "RESERVED" ? "RESERVED" as const : parsed.data.status,

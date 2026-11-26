@@ -68,7 +68,7 @@ export async function applySellerAction(_: ActionResult, fd: FormData): Promise<
       body: "Thanks! Our team will review your details, usually within 1 business day.",
       link: "/sell/pending",
     }, { email: true });
-    await notify(await adminIds(), { type: "APPLICATION_SUBMITTED", title: "New seller application", body: `${parsed.data.fullName} applied to sell.`, link: "/admin/applications" });
+    await notify(await adminIds(), { type: "APPLICATION_SUBMITTED", title: "New seller application", body: `${parsed.data.fullName} applied to sell. Review and approve their ID.`, link: "/admin/applications" }, { email: true });
     redirect("/sell/pending");
   });
 }

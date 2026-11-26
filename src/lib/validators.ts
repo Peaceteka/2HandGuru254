@@ -81,6 +81,7 @@ export const listingSchema = z.object({
   categoryId: z.string().min(1, "Choose a category"),
   condition: z.enum(["NEW", "LIKE_NEW", "GOOD", "FAIR", "FOR_PARTS"]),
   price: z.coerce.number({ invalid_type_error: "Enter a price" }).int("Whole shillings only").min(50, "Minimum price is KES 50").max(10_000_000),
+  quantity: z.coerce.number({ invalid_type_error: "Enter a quantity" }).int("Whole numbers only").min(0).max(999).default(1),
   county: countySchema,
   town: optionalText(60),
   status: z.enum(["DRAFT", "ACTIVE", "HIDDEN", "SOLD"]),

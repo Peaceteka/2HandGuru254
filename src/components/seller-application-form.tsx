@@ -22,7 +22,7 @@ export function SellerApplicationForm({ defaults }: { defaults: Defaults }) {
         </NativeSelect>
       </Field>
       <Field name="town" label="Town / area"><Input defaultValue={defaults.town ?? ""} placeholder="e.g. Westlands" /></Field>
-      <Field name="description" label="What do you sell?" hint="A short description buyers will see on your profile (20–600 characters)" className="sm:col-span-2">
+      <Field name="description" label="What do you want to sell?" hint="A short description buyers will see on your profile (20–600 characters)" className="sm:col-span-2">
         <Textarea rows={4} defaultValue={defaults.description} required />
       </Field>
       <Field name="idPhoto" label="Photo of your ID (front)" hint="JPG, PNG or WebP up to 5 MB. Only our verification team can see it." className="sm:col-span-2">
