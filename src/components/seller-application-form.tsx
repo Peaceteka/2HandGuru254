@@ -10,7 +10,7 @@ type Defaults = { fullName?: string; phone?: string; idNumber?: string; business
 
 export function SellerApplicationForm({ defaults }: { defaults: Defaults }) {
   return (
-    <ActionForm action={applySellerAction} className="grid gap-4 sm:grid-cols-2">
+    <ActionForm action={applySellerAction} preserveValuesOnError className="grid gap-4 sm:grid-cols-2">
       <Field name="fullName" label="Full name (as on ID)"><Input defaultValue={defaults.fullName} autoComplete="name" required /></Field>
       <Field name="phone" label="Phone number"><Input type="tel" inputMode="tel" defaultValue={defaults.phone} required /></Field>
       <Field name="idNumber" label="National ID / passport number"><Input defaultValue={defaults.idNumber} inputMode="numeric" required /></Field>
