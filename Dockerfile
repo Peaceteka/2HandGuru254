@@ -8,8 +8,7 @@ COPY package.json package-lock.json ./
 COPY prisma ./prisma
 RUN npm ci
 
-FROM base AS builder
-COPY --from=deps /app/node_modules ./node_modules
+FROM deps AS builder
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npx prisma generate && npm run build
@@ -31,7 +30,7 @@ COPY --from=builder /app/prisma ./prisma
 COPY --from=migrator /migrator/node_modules ./prisma-cli/node_modules
 COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
 COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
-RUN mkdir -p /app/uploads && chown -R app:app /app/uploads
+RUN mkdir -p /app/uploads /app/.next/cache && chown app:app /app/uploads /app/.next/cache
 USER app
 EXPOSE 3000
 CMD ["sh", "-c", "node prisma-cli/node_modules/prisma/build/index.js migrate deploy && node server.js"]
