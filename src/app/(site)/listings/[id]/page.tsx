@@ -12,6 +12,7 @@ import { Gallery } from "@/components/gallery";
 import { SaveButton } from "@/components/save-button";
 import { BuyerProtection } from "@/components/buyer-protection";
 import { AskGuruButton, whatsappLink } from "@/components/ask-guru-button";
+import { ManualPaybill } from "@/components/manual-paybill";
 import { config } from "@/lib/config";
 import { VerifiedBadge, EscrowBadge } from "@/components/badges";
 import { ListingCard, listingCardSelect } from "@/components/listing-card";
@@ -87,14 +88,14 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
               <span className="inline-flex items-center gap-1"><MapPin className="size-4" aria-hidden />{listing.town ? `${listing.town}, ` : ""}{listing.county}</span>
               <span className="inline-flex items-center gap-1"><Clock className="size-4" aria-hidden />{timeAgo(listing.createdAt)}</span>
             </div>
-            <div className="mt-4"><EscrowBadge /></div>
+            {!config.checkout.manualPaybill && <div className="mt-4"><EscrowBadge /></div>}
             <div className="mt-5 flex flex-col gap-2">
               {listing.status === "ACTIVE" && !isOwner ? (
-                <Button asChild size="lg" className="w-full"><Link href={`/checkout/${listing.id}`}>Buy with Escrow</Link></Button>
+                config.checkout.manualPaybill ? <ManualPaybill listing={listing} /> : <Button asChild size="lg" className="w-full"><Link href={`/checkout/${listing.id}`}>Buy with Escrow</Link></Button>
               ) : isOwner ? (
                 <Button asChild variant="outline" className="w-full"><Link href={`/seller/listings/${listing.id}/edit`}>Edit listing</Link></Button>
               ) : null}
-              {!isOwner && (
+              {!isOwner && (!config.checkout.manualPaybill || listing.status !== "ACTIVE") && (
                 <AskGuruButton
                   href={whatsappLink(config.guruWhatsappNumber, `Hi Guru, I'm interested in "${listing.title}" (${formatKES(listing.price)}) on 2ndHandGuru: ${config.appUrl}/listings/${listing.id}`)}
                 />
@@ -110,10 +111,10 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
               {verified && <VerifiedBadge />}
               <span>Member since {formatMonthYear(listing.seller.createdAt)}</span>
             </div>
-            <p className="mt-3 text-xs text-neutral-600">Questions about this item? Tap “Ask Guru on WhatsApp” and our team will help. Never pay a seller directly — always pay through escrow.</p>
+            <p className="mt-3 text-xs text-neutral-600">{config.checkout.manualPaybill ? "Our team can help you arrange this purchase and confirm payment on WhatsApp." : "Questions about this item? Tap “Ask Guru on WhatsApp” and our team will help. Never pay a seller directly — always pay through escrow."}</p>
           </div>
 
-          <BuyerProtection autoReleaseDays={settings.autoReleaseDays} dispatchHours={settings.dispatchWindowHours} />
+          {!config.checkout.manualPaybill && <BuyerProtection autoReleaseDays={settings.autoReleaseDays} dispatchHours={settings.dispatchWindowHours} />}
         </aside>
       </div>
 

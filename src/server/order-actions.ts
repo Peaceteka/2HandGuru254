@@ -30,10 +30,12 @@ import {
   reasonSchema,
 } from "@/lib/validators";
 import { safeAction } from "./utils";
+import { config } from "@/lib/config";
 
 export async function checkoutAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
   return safeAction(async () => {
     const user = await requireUser("/listings");
+    if (config.checkout.manualPaybill) return { error: "STK Push with escrow is coming soon. Open the product to arrange PayBill payment on WhatsApp." };
     await rateLimit(`pay:${user.id}`, 6, 10 * 60);
     const parsed = checkoutSchema.safeParse(formObject(fd));
     if (!parsed.success) return fail(parsed.error);
@@ -46,6 +48,7 @@ export async function checkoutAction(_: ActionResult, fd: FormData): Promise<Act
 export async function retryPaymentAction(orderId: string, _: ActionResult, fd: FormData): Promise<ActionResult> {
   return safeAction(async () => {
     const user = await requireUser(`/account/orders/${orderId}`);
+    if (config.checkout.manualPaybill) return { error: "STK Push is currently unavailable. Contact 2ndHandGuru on WhatsApp for help with this order." };
     await rateLimit(`pay:${user.id}`, 6, 10 * 60);
     const phone = phoneSchema.safeParse(fd.get("phone") ?? "");
     if (!phone.success) return { error: "Please fix the highlighted fields.", fieldErrors: { phone: phone.error.issues.map((i) => i.message) } };

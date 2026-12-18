@@ -4,6 +4,7 @@ import { getCurrentUser, isApprovedSeller, sellHrefFor } from "@/lib/session";
 import { db } from "@/lib/db";
 import { Logo } from "./logo";
 import { UserMenu, MobileMenu } from "./user-menu";
+import { config } from "@/lib/config";
 
 const CTA = "inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-bold sm:h-11 sm:px-6 sm:text-base shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-blue/40 sm:px-6";
 
@@ -11,6 +12,7 @@ export async function SiteHeader() {
   const user = await getCurrentUser();
   const unread = user ? await db.notification.count({ where: { userId: user.id, readAt: null } }) : 0;
   const sellHref = sellHrefFor(user);
+  const paymentLabel = config.checkout.manualPaybill ? "How to pay" : "How escrow works";
   const menuUser = user
     ? { name: user.name, email: user.email, role: user.role, isSeller: isApprovedSeller(user), hasApplication: !!user.sellerProfile }
     : null;
@@ -18,7 +20,7 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:h-20 sm:gap-3 sm:px-4">
-        <MobileMenu user={menuUser} sellHref={sellHref} />
+        <MobileMenu user={menuUser} sellHref={sellHref} paymentLabel={paymentLabel} />
         <Logo />
         <form action="/listings" className="relative ml-4 hidden max-w-xl flex-1 md:block" role="search">
           <label htmlFor="header-q" className="sr-only">Search listings</label>
@@ -32,7 +34,7 @@ export async function SiteHeader() {
         </form>
         <nav className="ml-auto flex items-center gap-1 sm:gap-2" aria-label="Main">
           <Link href="/how-escrow-works" className="hidden px-2 text-sm text-neutral-700 hover:text-brand-black lg:block">
-            How escrow works
+            {paymentLabel}
           </Link>
           {user && (
             <Link href="/account/notifications" className="relative rounded-full p-2 hover:bg-muted" aria-label={`Notifications${unread ? ` (${unread} unread)` : ""}`}>

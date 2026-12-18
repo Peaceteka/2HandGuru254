@@ -2,11 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getSettings } from "@/lib/settings";
 import { StaticPage } from "@/components/static-page";
+import { config } from "@/lib/config";
+import { ManualPaybill } from "@/components/manual-paybill";
 
-export const metadata: Metadata = { title: "How escrow works" };
+export function generateMetadata(): Metadata {
+  return { title: config.checkout.manualPaybill ? "How to pay" : "How escrow works" };
+}
 export const dynamic = "force-dynamic";
 
 export default async function HowEscrowWorks() {
+  if (config.checkout.manualPaybill) return (
+    <StaticPage title="How to pay" intro="Arrange your purchase on WhatsApp and pay using our I&M Bank PayBill details.">
+      <ManualPaybill />
+      <p><Link href="/listings">Browse products</Link> to find an item and send its details to our team.</p>
+    </StaticPage>
+  );
   const s = await getSettings();
   const steps = [
     ["Buyer pays with M-Pesa", "Tap “Buy with Escrow”, enter your M-Pesa number and approve the STK prompt on your phone. The money is held by 2ndHandGuru — the seller does not receive it yet, and the item is reserved for you."],

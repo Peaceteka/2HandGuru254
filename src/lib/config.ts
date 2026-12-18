@@ -9,6 +9,11 @@ export const config = {
   appUrl: (process.env.APP_URL || process.env.NEXTAUTH_URL || "http://localhost:3000").replace(/\/$/, ""),
   appName: "2ndHandGuru",
   guruWhatsappNumber: (process.env.GURU_WHATSAPP_NUMBER || "254797531419").replace(/\D/g, ""),
+  checkout: {
+    manualPaybill: process.env.PAYMENT_CHECKOUT_MODE === "manual_paybill",
+    paybillNumber: process.env.MANUAL_PAYBILL_NUMBER || "542542",
+    accountNumber: process.env.MANUAL_PAYBILL_ACCOUNT || "531419",
+  },
   cronSecret: process.env.CRON_SECRET || "",
   escrow: {
     defaultCommissionPercent: Number(process.env.PLATFORM_COMMISSION_PERCENT ?? 5),

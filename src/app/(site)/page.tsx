@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { ListingCard, listingCardSelect } from "@/components/listing-card";
 import { CategoryIcon } from "@/components/category-icon";
 import { Button } from "@/components/ui/button";
+import { config } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 
@@ -24,13 +25,13 @@ export default async function HomePage() {
         <div className="container-page flex flex-col items-center py-10 text-center sm:py-14">
           <Image src="/logo.webp" alt="2nd Hand Guru 254" width={176} height={176} priority className="size-32 rounded-full shadow-md sm:size-44" />
           <p className="mt-6 mb-3 inline-flex items-center gap-1.5 rounded-full bg-brand-blue-soft px-3 py-1 text-xs font-medium text-brand-blue">
-            <ShieldCheck className="size-3.5" aria-hidden /> Every purchase protected by escrow
+            <ShieldCheck className="size-3.5" aria-hidden /> {config.checkout.manualPaybill ? "STK Push with escrow coming soon" : "Every purchase protected by escrow"}
           </p>
           <h1 className="max-w-3xl text-3xl font-bold tracking-tight text-brand-black sm:text-5xl">
-            Buy and sell second-hand, <span className="underline decoration-brand-yellow decoration-4 underline-offset-4">without the risk.</span>
+            Buy and sell second-hand, <span className="underline decoration-brand-yellow decoration-4 underline-offset-4">{config.checkout.manualPaybill ? "across Kenya." : "without the risk."}</span>
           </h1>
           <p className="mt-4 max-w-2xl text-base text-neutral-600 sm:text-lg">
-            Verified sellers across Kenya. Pay with M-Pesa — we hold your money until you confirm the item arrived as described.
+            {config.checkout.manualPaybill ? "Shop from verified sellers across Kenya. Arrange your purchase on WhatsApp and pay using M-Pesa PayBill." : "Verified sellers across Kenya. Pay with M-Pesa — we hold your money until you confirm the item arrived as described."}
           </p>
           <div className="mt-8 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
             <Link href={sellHref} className="inline-flex h-14 w-full items-center sm:w-auto sm:flex-1 justify-center gap-2 rounded-full bg-brand-yellow px-8 text-lg font-extrabold text-brand-black shadow-md ring-2 ring-brand-black transition-colors hover:bg-brand-yellow-dark focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-blue/40">
@@ -61,8 +62,8 @@ export default async function HomePage() {
           </form>
           <ul className="mt-8 grid max-w-3xl gap-4 text-left text-sm text-neutral-700 sm:grid-cols-3">
             <li className="flex items-start gap-2"><BadgeCheck className="mt-0.5 size-5 shrink-0 text-brand-blue" aria-hidden /> Sellers verified with national ID</li>
-            <li className="flex items-start gap-2"><Wallet className="mt-0.5 size-5 shrink-0 text-brand-blue" aria-hidden /> M-Pesa held safely in escrow</li>
-            <li className="flex items-start gap-2"><ShieldCheck className="mt-0.5 size-5 shrink-0 text-brand-blue" aria-hidden /> Refund if it never arrives</li>
+            <li className="flex items-start gap-2"><Wallet className="mt-0.5 size-5 shrink-0 text-brand-blue" aria-hidden /> {config.checkout.manualPaybill ? "Pay via M-Pesa PayBill" : "M-Pesa held safely in escrow"}</li>
+            <li className="flex items-start gap-2"><ShieldCheck className="mt-0.5 size-5 shrink-0 text-brand-blue" aria-hidden /> {config.checkout.manualPaybill ? "Purchase support on WhatsApp" : "Refund if it never arrives"}</li>
           </ul>
         </div>
       </section>
@@ -114,7 +115,7 @@ export default async function HomePage() {
         <div className="container-page flex flex-col items-start gap-4 py-10 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-xl font-semibold">Have something to sell?</h2>
-            <p className="text-neutral-600">Get verified once, then sell to buyers who know their money is safe.</p>
+            <p className="text-neutral-600">{config.checkout.manualPaybill ? "Get verified once, then list your products for buyers across Kenya." : "Get verified once, then sell to buyers who know their money is safe."}</p>
           </div>
           <Button asChild size="lg"><Link href="/sell">Start selling</Link></Button>
         </div>

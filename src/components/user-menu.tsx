@@ -57,7 +57,7 @@ export function UserMenu({ user }: { user: NonNullable<MenuUser> }) {
   );
 }
 
-export function MobileMenu({ user, sellHref }: { user: MenuUser; sellHref: string }) {
+export function MobileMenu({ user, sellHref, paymentLabel }: { user: MenuUser; sellHref: string; paymentLabel: string }) {
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -74,7 +74,7 @@ export function MobileMenu({ user, sellHref }: { user: MenuUser; sellHref: strin
         <nav className="flex flex-col gap-1 px-4" aria-label="Mobile">
           <Link className="rounded-lg px-3 py-2.5 hover:bg-muted" href="/listings">Browse all</Link>
           <Link className="rounded-lg px-3 py-2.5 font-semibold hover:bg-muted" href={sellHref}>Sell an item</Link>
-          <Link className="rounded-lg px-3 py-2.5 hover:bg-muted" href="/how-escrow-works">How escrow works</Link>
+          <Link className="rounded-lg px-3 py-2.5 hover:bg-muted" href="/how-escrow-works">{paymentLabel}</Link>
           <hr className="my-2 border-border" />
           {user ? (
             <>
