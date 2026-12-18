@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { Logo } from "./logo";
+import { config } from "@/lib/config";
 
 export function SiteFooter() {
   return (
@@ -9,13 +10,13 @@ export function SiteFooter() {
         <div>
           <Logo inverted />
           <p className="mt-3 max-w-xs text-sm text-neutral-400">
-            Kenya&apos;s second-hand marketplace with verified sellers and M-Pesa escrow buyer protection.
+            {config.checkout.manualPaybill ? "Kenya's second-hand marketplace with verified sellers and M-Pesa PayBill payments." : "Kenya's second-hand marketplace with verified sellers and M-Pesa escrow buyer protection."}
           </p>
           <p className="mt-4 inline-flex items-center gap-1.5 text-sm text-white">
-            <ShieldCheck className="size-4 text-brand-yellow" aria-hidden /> Pay safely. Get what you paid for.
+            <ShieldCheck className="size-4 text-brand-yellow" aria-hidden /> {config.checkout.manualPaybill ? "STK Push with escrow coming soon" : "Pay safely. Get what you paid for."}
           </p>
         </div>
-        <FooterCol title="Marketplace" links={[["/listings", "Browse listings"], ["/register?type=seller", "Become a seller"], ["/how-escrow-works", "How escrow works"]]} />
+        <FooterCol title="Marketplace" links={[["/listings", "Browse listings"], ["/register?type=seller", "Become a seller"], ["/how-escrow-works", config.checkout.manualPaybill ? "How to pay" : "How escrow works"]]} />
         <FooterCol title="Company" links={[["/about", "About us"], ["/contact", "Contact"]]} />
         <FooterCol title="Legal" links={[["/terms", "Terms of service"], ["/privacy", "Privacy policy"]]} />
       </div>

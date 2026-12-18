@@ -11,12 +11,14 @@ import { CONDITION_LABELS } from "@/lib/constants";
 import { CheckoutForm } from "@/components/checkout-form";
 import { BuyerProtection } from "@/components/buyer-protection";
 import { VerifiedBadge } from "@/components/badges";
+import { config } from "@/lib/config";
 
 export const metadata: Metadata = { title: "Checkout" };
 export const dynamic = "force-dynamic";
 
 export default async function CheckoutPage({ params }: { params: Promise<{ listingId: string }> }) {
   const { listingId } = await params;
+  if (config.checkout.manualPaybill) redirect(`/listings/${listingId}`);
   const user = await requireUser(`/checkout/${listingId}`);
   const [listing, settings] = await Promise.all([
     db.listing.findUnique({

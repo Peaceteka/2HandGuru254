@@ -58,6 +58,8 @@ See [`.env.example`](.env.example) for the full annotated list. Key ones:
 | `PENDING_PAYMENT_TIMEOUT_MINUTES` | Unpaid orders are cancelled after this |
 | `CRON_SECRET` | Bearer token for `POST /api/cron/escrow` |
 | `MPESA_MODE` | `mock` \| `sandbox` \| `production` |
+| `PAYMENT_CHECKOUT_MODE` | `manual_paybill` displays bank PayBill details and WhatsApp purchase support; `escrow` enables the existing Daraja checkout |
+| `MANUAL_PAYBILL_NUMBER`, `MANUAL_PAYBILL_ACCOUNT` | Public merchant payment details displayed in manual PayBill mode |
 | `MPESA_*` | Daraja credentials, shortcodes, passkey, initiator, security credential |
 | `MPESA_CALLBACK_BASE_URL`, `MPESA_CALLBACK_SECRET` | Public callback host and `?token=` secret |
 | `STORAGE_DRIVER` | `local` (./uploads) or `s3` (any S3-compatible: AWS, R2, MinIO, Spaces) |

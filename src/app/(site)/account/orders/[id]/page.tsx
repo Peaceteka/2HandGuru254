@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/session";
 import { loadOrderDetail } from "@/lib/order-queries";
 import { isMockMpesa } from "@/lib/mpesa";
+import { config } from "@/lib/config";
 import { formatDate, formatKES } from "@/lib/format";
 import { displayPhone } from "@/lib/phone";
 import { OrderHeader, DeliveryDetails, TimelineCard } from "@/components/order-summary";
@@ -36,7 +37,7 @@ export default async function BuyerOrderPage({ params }: { params: Promise<{ id:
 
       {order.status === "PENDING_PAYMENT" && (
         <Card title="Complete your M-Pesa payment">
-          <PaymentPanel orderId={order.id} phone={displayPhone(order.buyerPhone)} mock={isMockMpesa()} />
+          {config.checkout.manualPaybill ? <p className="text-sm text-neutral-700">STK Push with escrow is coming soon. Please open the product page to arrange your purchase on WhatsApp.</p> : <PaymentPanel orderId={order.id} phone={displayPhone(order.buyerPhone)} mock={isMockMpesa()} />}
           <div className="mt-4 border-t pt-4"><CancelOrderForm orderId={order.id} /></div>
         </Card>
       )}

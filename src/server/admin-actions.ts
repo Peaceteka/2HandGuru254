@@ -10,6 +10,7 @@ import { adminRefund, adminRelease, resolveDispute, retryPayout } from "@/lib/es
 import { saveSettings } from "@/lib/settings";
 import { type ActionResult, categorySchema, fail, formObject, reasonSchema, settingsSchema } from "@/lib/validators";
 import { safeAction } from "./utils";
+import { config } from "@/lib/config";
 
 function reasonFrom(fd: FormData) {
   return reasonSchema.safeParse({ reason: fd.get("reason") ?? "" });
@@ -28,7 +29,7 @@ export async function approveApplicationAction(profileId: string): Promise<Actio
     await notify(profile.userId, {
       type: "APPLICATION_APPROVED",
       title: "You're approved to sell on 2ndHandGuru",
-      body: "Your seller account is verified. You can now post listings and receive escrow-protected payments.",
+      body: config.checkout.manualPaybill ? "Your seller account is verified. You can now post listings and arrange purchases through WhatsApp." : "Your seller account is verified. You can now post listings and receive escrow-protected payments.",
       link: "/seller",
     }, { email: true, sms: true });
     revalidatePath("/admin/applications");
