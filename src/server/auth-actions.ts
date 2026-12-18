@@ -9,7 +9,7 @@ import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/session";
 import { adminIds, notify, sendEmail, smsProvider } from "@/lib/notifications";
 import { normalizeKenyanPhone } from "@/lib/phone";
-import { saveImageUpload, UploadError } from "@/lib/storage";
+import { realFiles, saveImageUpload, UploadError } from "@/lib/storage";
 import {
   type ActionResult,
   changePasswordSchema,
@@ -51,8 +51,8 @@ export async function applySellerAction(_: ActionResult, fd: FormData): Promise<
 
     const parsed = sellerApplicationSchema.safeParse(formObject(fd));
     if (!parsed.success) return fail(parsed.error);
-    const idPhoto = fd.get("idPhoto");
-    if (!(idPhoto instanceof File) || idPhoto.size === 0) return { error: "Please fix the highlighted fields.", fieldErrors: { idPhoto: ["Upload a clear photo of your ID"] } };
+    const [idPhoto] = realFiles(fd.getAll("idPhoto"));
+    if (!idPhoto) return { error: "Please fix the highlighted fields.", fieldErrors: { idPhoto: ["Upload a clear photo of your ID"] } };
     let idPhotoKey: string;
     try {
       idPhotoKey = await saveImageUpload(idPhoto, `private/ids/${user.id}`);
